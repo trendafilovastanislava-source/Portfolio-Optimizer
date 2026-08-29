@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Return-Oriented Portfolio Optimizer | 5-Stock Covariance & Risk-Adjusted Growth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- Navigation / Header -->
+    <header class="app-header">
+      <div class="header-content">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+          </div>
+          <div>
+            <h1>QuantStudio <span class="badge">Return-Oriented Optimizer</span></h1>
+            <p class="subtitle">Return-Oriented Portfolio Construction &amp; Risk-Adjusted Allocation</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="toggle-config-btn" class="btn btn-secondary">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+            API Settings
+          </button>
+          <button id="quick-preset-btn" class="btn btn-outline">
+            Presets
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="app-main">
+      <!-- Top Control Panel (Candidate Universe, Screening Settings & Period) -->
+      <section class="panel control-panel">
+        <form id="portfolio-form">
+          <div class="panel-header">
+            <div>
+              <h2>Candidate Universe &amp; Technical Screening</h2>
+              <p class="panel-desc">Enter candidate stock tickers separated by commas. Assets must pass RSI and MACD Histogram screening and demonstrate positive historical returns to enter Return-Oriented portfolio optimization.</p>
+            </div>
+            <div class="timeframe-selector">
+              <label>Lookback Period:</label>
+              <div class="segmented-control" id="lookback-control">
+                <button type="button" data-value="1month" class="segment">1M</button>
+                <button type="button" data-value="3month" class="segment">3M</button>
+                <button type="button" data-value="6month" class="segment active">6M</button>
+                <button type="button" data-value="1year" class="segment">1Y</button>
+                <button type="button" data-value="2year" class="segment">2Y</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Test Universes Bar for Day 2 Validation -->
+          <div class="test-universes-bar">
+            <div class="test-universes-title">
+              <span class="test-badge">Validation Suite</span>
+              <span>Test Universes (8 Stocks Each):</span>
+            </div>
+            <div class="test-universes-actions">
+              <button type="button" class="test-universe-btn" id="btn-universe-a" data-tickers="AAPL, NVDA, AMZN, META, JPM, JNJ, KO, XOM">
+                <span class="u-tag">Universe A</span>
+                <span class="u-desc">AAPL, NVDA, AMZN, META, JPM, JNJ, KO, XOM</span>
+              </button>
+              <button type="button" class="test-universe-btn" id="btn-universe-b" data-tickers="MSFT, GOOGL, AVGO, COST, V, PG, CAT, CVX">
+                <span class="u-tag">Universe B</span>
+                <span class="u-desc">MSFT, GOOGL, AVGO, COST, V, PG, CAT, CVX</span>
+              </button>
+              <button type="button" class="test-universe-btn" id="btn-universe-c" data-tickers="AMZN, NFLX, AMD, JPM, GS, UNH, WMT, XOM">
+                <span class="u-tag">Universe C</span>
+                <span class="u-desc">AMZN, NFLX, AMD, JPM, GS, UNH, WMT, XOM</span>
+              </button>
+              <button type="button" class="btn btn-audit" id="btn-run-all-audit">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                Run Multi-Universe Audit (A, B, C)
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Presets Drawer -->
+          <div id="presets-drawer" class="presets-drawer hidden">
+            <span class="drawer-title">Load Quick Candidate Universes (6–8 Candidates):</span>
+            <div class="preset-chips">
+              <button type="button" class="preset-chip" data-tickers="AAPL, NVDA, AMZN, META, JPM, JNJ, KO, XOM">Test Universe A (AAPL, NVDA, AMZN, META, JPM, JNJ, KO, XOM)</button>
+              <button type="button" class="preset-chip" data-tickers="MSFT, GOOGL, AVGO, COST, V, PG, CAT, CVX">Test Universe B (MSFT, GOOGL, AVGO, COST, V, PG, CAT, CVX)</button>
+              <button type="button" class="preset-chip" data-tickers="AMZN, NFLX, AMD, JPM, GS, UNH, WMT, XOM">Test Universe C (AMZN, NFLX, AMD, JPM, GS, UNH, WMT, XOM)</button>
+              <button type="button" class="preset-chip" data-tickers="AAPL, MSFT, JPM, JNJ, XOM, PG, NVDA, KO">Standard Diversified (8 Stocks)</button>
+              <button type="button" class="preset-chip" data-tickers="AAPL, MSFT, NVDA, GOOGL, AMZN, META, TSLA">Mega-Cap Tech Leaders (7 Stocks)</button>
+              <button type="button" class="preset-chip" data-tickers="JNJ, PG, KO, PEP, WMT, MCD, ABT, COST">Defensive Aristocrats (8 Stocks)</button>
+              <button type="button" class="preset-chip" data-tickers="JPM, BAC, GS, MS, XOM, CVX, COP, SLB">Financials &amp; Energy Mix (8 Stocks)</button>
+            </div>
+          </div>
+
+          <!-- Candidate Universe Comma-Separated Input Card -->
+          <div class="universe-input-wrapper">
+            <div class="universe-card">
+              <div class="universe-card-header">
+                <span class="ticker-num">Candidate Universe (Enter 6–8 Ticker Symbols)</span>
+                <span class="ticker-count-badge" id="ticker-count-badge">8 Candidates</span>
+              </div>
+              <input 
+                type="text" 
+                name="candidate-tickers" 
+                id="candidate-tickers" 
+                class="universe-input-field"
+                value="AAPL, NVDA, AMZN, META, JPM, JNJ, KO, XOM" 
+                placeholder="e.g. AAPL, NVDA, AMZN, META, JPM, JNJ, KO, XOM" 
+                autocomplete="off"
+                required 
+              />
+              <div class="candidate-chips-preview" id="candidate-chips-preview">
+                <!-- Dynamically updated chips -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Technical Screening Parameters Grid -->
+          <div class="technical-settings-grid">
+            <div class="tech-param-card">
+              <label for="rsi-max-threshold">RSI Maximum Threshold</label>
+              <div class="param-input-group">
+                <input type="number" id="rsi-max-threshold" name="rsi-max" value="75" min="10" max="95" step="1" required />
+                <span class="param-unit">&lt; Max</span>
+              </div>
+              <span class="param-hint">Screens overbought assets (Default: 75)</span>
+            </div>
+
+            <div class="tech-param-card">
+              <label for="macd-hist-threshold">MACD Histogram Min</label>
+              <div class="param-input-group">
+                <input type="number" id="macd-hist-threshold" name="macd-hist-min" value="0" min="-10" max="10" step="0.05" required />
+                <span class="param-unit">&gt; Min</span>
+              </div>
+              <span class="param-hint">Ensures positive momentum (Default: 0.00)</span>
+            </div>
+
+            <div class="tech-param-card">
+              <label for="rsi-period">RSI Lookback Period</label>
+              <div class="param-input-group">
+                <input type="number" id="rsi-period" name="rsi-period" value="14" min="2" max="50" step="1" required />
+                <span class="param-unit">Bars</span>
+              </div>
+              <span class="param-hint">Wilder smoothing window (Default: 14)</span>
+            </div>
+
+            <div class="tech-param-card">
+              <label for="macd-params">MACD Periods (Fast, Slow, Sig)</label>
+              <div class="param-input-group">
+                <input type="text" id="macd-params" name="macd-params" value="12, 26, 9" required />
+                <span class="param-unit">EMA</span>
+              </div>
+              <span class="param-hint">Fast EMA (12), Slow EMA (26), Signal (9)</span>
+            </div>
+          </div>
+
+          <!-- API Keys Collapsible Configuration -->
+          <div id="api-config-panel" class="api-config-panel hidden">
+            <div class="api-inputs">
+              <div class="field-group">
+                <label for="twelvedata-key">Twelve Data API Key</label>
+                <input id="twelvedata-key" name="twelvedata-key" type="password" placeholder="Twelve Data API Key (auto-saved locally)" />
+                <p class="field-hint">Provide your Twelve Data key for live market queries. Saved securely in browser storage.</p>
+              </div>
+
+              <div class="field-group">
+                <label for="openrouter-key">OpenRouter / Gemini API Key</label>
+                <input id="openrouter-key" name="openrouter-key" type="password" placeholder="sk-or-... (auto-saved locally)" />
+                <p class="field-hint">Used to power AI-driven portfolio executive briefings. Saved securely in browser storage.</p>
+              </div>
+            </div>
+            <div class="api-storage-bar">
+              <span id="key-saved-status" class="key-saved-status">🔒 Keys are automatically remembered in your browser</span>
+              <button type="button" id="clear-keys-btn" class="btn btn-outline btn-sm">Clear Saved Keys</button>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="analyze-btn" class="btn btn-primary">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              Run Technical Screening &amp; Optimize Portfolio
+            </button>
+            <span class="data-mode-badge" id="data-mode-badge">
+              <span class="pulse-dot"></span> Simulated Market Feed
+            </span>
+          </div>
+        </form>
+      </section>
+
+      <!-- Status / Loading Bar -->
+      <div id="loading-spinner" class="loading-panel hidden">
+        <div class="spinner"></div>
+        <div>
+          <p class="loading-title">Executing Quantitative Pipeline...</p>
+          <p class="loading-desc" id="loading-status-text">Fetching historical price series &amp; computing RSI / MACD indicators...</p>
+        </div>
+      </div>
+
+      <!-- Results Display Container -->
+      <div id="results-container" class="results-container">
+
+        <!-- Investment Decision Flow & Funnel Banner -->
+        <section class="panel workflow-funnel-panel">
+          <div class="workflow-narrative-header">
+            <span class="workflow-pill">Investment Framework</span>
+            <p class="workflow-narrative-text">
+              <span class="step-tag">1. Technical Screening</span> determines <strong>eligibility</strong> (RSI &lt; 75 &amp; MACD &gt; 0) &bull; 
+              <span class="step-tag">2. Return-Oriented Selection</span> selects <strong>3–5 stocks</strong> maximizing expected return &amp; Sharpe ratio with positive-return protection &bull; 
+              <span class="step-tag">3. Return-Aware Allocation</span> balances <strong>capital weights</strong> proportional to return/Sharpe quality (40% position constraint).
+            </p>
+          </div>
+
+          <div class="workflow-funnel-grid" id="workflow-funnel-grid">
+            <div class="funnel-step-card" id="funnel-step-candidates">
+              <div class="funnel-step-num">Stage 1</div>
+              <div class="funnel-step-title">Candidate Universe</div>
+              <div class="funnel-step-val" id="funnel-candidates-count">8 Stocks</div>
+              <div class="funnel-step-sub">6–8 candidate stocks entered</div>
+            </div>
+
+            <div class="funnel-arrow">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </div>
+
+            <div class="funnel-step-card" id="funnel-step-screening">
+              <div class="funnel-step-num">Stage 2</div>
+              <div class="funnel-step-title">Technical Screening</div>
+              <div class="funnel-step-val" id="funnel-survivors-count">-- Eligible</div>
+              <div class="funnel-step-sub">RSI &lt; 75 &amp; MACD &gt; 0 (Tier Fallback)</div>
+            </div>
+
+            <div class="funnel-arrow">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </div>
+
+            <div class="funnel-step-card" id="funnel-step-selection">
+              <div class="funnel-step-num">Stage 3</div>
+              <div class="funnel-step-title">Return &amp; Momentum Selection</div>
+              <div class="funnel-step-val" id="funnel-portfolio-count">-- Selected</div>
+              <div class="funnel-step-sub">3–5 positive-return stocks (Return 55% / Sharpe 25% / Div 20%)</div>
+            </div>
+
+            <div class="funnel-arrow">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </div>
+
+            <div class="funnel-step-card highlight" id="funnel-step-allocation">
+              <div class="funnel-step-num">Stage 4</div>
+              <div class="funnel-step-title">Return-Aware Allocation</div>
+              <div class="funnel-step-val" id="funnel-weights-metric">100% Blended</div>
+              <div class="funnel-step-sub">Return &amp; Sharpe Weighted (40% cap)</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Stage 0: Validation & Test Summary Panel (Day 2 Compliance & Audit) -->
+        <section class="panel validation-summary-panel" id="validation-summary-panel">
+          <div class="validation-summary-header">
+            <div class="validation-title-group">
+              <span class="validation-badge">Day 2 Audit Report</span>
+              <h3 class="validation-title">Portfolio Selection &amp; Optimization Validation Summary</h3>
+            </div>
+            <span class="validation-integrity-badge" id="validation-integrity-badge">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Mathematically Verified &amp; Dynamic
+            </span>
+          </div>
+
+          <div class="validation-metrics-grid">
+            <div class="val-card">
+              <span class="val-label">Ticker Universe Tested</span>
+              <div class="val-content" id="val-universe-tested">AAPL, NVDA, AMZN, META, JPM, JNJ, KO, XOM</div>
+              <span class="val-sub" id="val-universe-count">8 Candidate Assets</span>
+            </div>
+
+            <div class="val-card">
+              <span class="val-label">Eligible Stocks (Technical Screen)</span>
+              <div class="val-content" id="val-eligible-count">-- Eligible</div>
+              <span class="val-sub" id="val-eligible-rule">RSI &lt; 75 &amp; MACD Hist &gt; 0</span>
+            </div>
+
+            <div class="val-card">
+              <span class="val-label">Final Selected Stocks (3–5)</span>
+              <div class="val-content highlight" id="val-selected-stocks">--</div>
+              <span class="val-sub" id="val-selection-mode">Return-Oriented Optimization</span>
+            </div>
+
+            <div class="val-card">
+              <span class="val-label">Portfolio Weights</span>
+              <div class="val-content font-mono" id="val-weights-summary">--</div>
+              <span class="val-sub">Return-Aware Risk Adjusted (40% max cap)</span>
+            </div>
+
+            <div class="val-card highlight-metric">
+              <span class="val-label">Expected Annual Return ($R_p$)</span>
+              <div class="val-content text-success" id="val-expected-return">--%</div>
+              <span class="val-sub" id="val-return-note">Weighted Historical CAGR</span>
+            </div>
+
+            <div class="val-card">
+              <span class="val-label">Portfolio Volatility ($\sigma_p$)</span>
+              <div class="val-content" id="val-port-vol">--%</div>
+              <span class="val-sub">Annualized from Covariance Matrix</span>
+            </div>
+
+            <div class="val-card">
+              <span class="val-label">Portfolio Sharpe Ratio</span>
+              <div class="val-content" id="val-sharpe-ratio">--</div>
+              <span class="val-sub">$R_f = 0.0\%$ Risk-Free Rate</span>
+            </div>
+
+            <div class="val-card highlight-metric">
+              <span class="val-label">Diversification Benefit</span>
+              <div class="val-content text-success" id="val-div-benefit">--%</div>
+              <span class="val-sub">Risk Reduction Below Standalone</span>
+            </div>
+          </div>
+
+          <!-- Individual Selected Asset Metrics Breakdown Table (Day 2 Audit) -->
+          <div class="val-breakdown-wrapper" id="val-breakdown-wrapper">
+            <div class="val-breakdown-title">
+              <span>📋 Selected Portfolio Asset Breakdown (Historical Return, Sharpe &amp; Weights)</span>
+            </div>
+            <div class="audit-table-wrapper">
+              <table class="val-breakdown-table">
+                <thead>
+                  <tr>
+                    <th>Ticker</th>
+                    <th>Company Name</th>
+                    <th>Annualized Return ($r_i$)</th>
+                    <th>Sharpe Ratio ($S_i$)</th>
+                    <th>Annual Volatility ($\sigma_i$)</th>
+                    <th>Portfolio Weight ($w_i$)</th>
+                    <th>Return Contribution ($w_i \cdot r_i$)</th>
+                  </tr>
+                </thead>
+                <tbody id="val-breakdown-tbody">
+                  <!-- Injected dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Multi-Universe Comparison Audit Drawer (Shown when multi-universe audit is executed) -->
+          <div id="multi-universe-audit-section" class="multi-universe-audit-section hidden">
+            <div class="audit-section-header">
+              <h4>⚡ Multi-Universe Benchmark Audit (Universes A, B, and C Side-by-Side)</h4>
+              <button type="button" class="btn btn-outline btn-sm" id="close-audit-btn">Close Audit</button>
+            </div>
+            <p class="audit-section-desc">Full quantitative screening and portfolio selection executed independently across three realistic 8-stock universes. Proves that changing universes dynamically recalculates screening survivors, selection, returns, volatilities, Sharpe ratios, and weights.</p>
+            <div class="audit-table-wrapper">
+              <table class="audit-table">
+                <thead>
+                  <tr>
+                    <th>Universe</th>
+                    <th>Candidate Tickers (8)</th>
+                    <th>Eligible Stocks</th>
+                    <th>Selected Portfolio (3–5)</th>
+                    <th>Portfolio Allocation Weights</th>
+                    <th>Expected Return ($R_p$)</th>
+                    <th>Volatility ($\sigma_p$)</th>
+                    <th>Sharpe Ratio</th>
+                    <th>Div. Benefit</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="multi-universe-audit-tbody">
+                  <!-- Injected dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Stage 1: Technical Screening Results Panel -->
+        <section class="panel screening-panel" id="screening-section">
+          <div class="panel-header-inline">
+            <div>
+              <h3 class="panel-title">1. Technical Screening &amp; Selection Eligibility</h3>
+              <p class="panel-subtitle">Screening rules: <strong>RSI &lt; <span id="label-rsi-max">75</span></strong> and <strong>MACD Histogram &gt; <span id="label-macd-min">0.00</span></strong> (with Tier 2 fallback). Eligible stocks with positive returns proceed to return-oriented optimization (target: 3–5 stocks).</p>
+            </div>
+            <div class="screening-badges-group">
+              <span class="survivor-count-badge" id="survivors-badge">-- of -- Survivors</span>
+              <span class="portfolio-selection-badge" id="portfolio-selection-badge">-- in Portfolio</span>
+            </div>
+          </div>
+
+          <div class="screening-cards-grid" id="screening-cards-grid">
+            <!-- Dynamically injected candidate cards with RSI, MACD, and PASS/FAIL/SELECTED status -->
+          </div>
+        </section>
+
+        <!-- Zero Survivors Edge-Case Banner -->
+        <div id="zero-survivors-panel" class="edge-case-panel warning-theme hidden">
+          <div class="edge-case-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <h3 class="edge-case-title">No Stocks Passed Technical Screening</h3>
+          <p class="edge-case-desc">No stocks passed the technical screening criteria. Adjust the screening thresholds (e.g. increase RSI Maximum or decrease MACD Histogram Minimum) or review the candidate universe to construct a portfolio.</p>
+        </div>
+
+        <!-- Insufficient Survivors (< 3 stocks) Edge-Case Banner -->
+        <div id="insufficient-survivors-panel" class="edge-case-panel info-theme hidden">
+          <div class="edge-case-icon info">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          </div>
+          <h3 class="edge-case-title" id="insufficient-survivors-title">Insufficient High-Quality Candidates with Positive Return</h3>
+          <p class="edge-case-desc" id="insufficient-survivors-desc">
+            Return-oriented portfolio optimization requires between 3 and 5 eligible stocks with strictly positive historical returns. Only <strong id="insufficient-count-text">0</strong> eligible asset(s) demonstrated positive returns. 
+            Adjust technical screening thresholds or expand the candidate universe with growth-oriented equities.
+          </p>
+        </div>
+
+        <!-- Stage 2 & 3: Selected Portfolio Analytics Container (Active when selected stocks >= 3) -->
+        <div id="portfolio-analytics-wrapper">
+          <!-- Overview Key Metrics Banner -->
+          <section class="metrics-grid">
+            <div class="metric-card highlight">
+              <div class="metric-label">Expected Annual Portfolio Return</div>
+              <div class="metric-value positive" id="portfolio-return">--%</div>
+              <div class="metric-sub" id="portfolio-sharpe">Sharpe Ratio: --</div>
+              <div class="metric-methodology-note" id="portfolio-methodology-note">
+                Expected return: historical annualized stock returns weighted by return-aware portfolio weights (<span id="methodology-lookback-label">6M lookback</span>, $R_f = 0.0\%$).
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Selected Portfolio Volatility</div>
+              <div class="metric-value" id="inv-vol-p-vol">--%</div>
+              <div class="metric-sub" id="inv-vol-vs-eq">vs --% Equal Weight</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Diversification Benefit (Risk Reduction)</div>
+              <div class="metric-value positive" id="risk-reduction">--%</div>
+              <div class="metric-sub">Below standalone weighted risk</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Primary Return Driver</div>
+              <div class="metric-value" id="highest-vol-asset">--</div>
+              <div class="metric-sub" id="highest-vol-val">--% Ann. Return</div>
+            </div>
+          </section>
+
+          <!-- Main Dashboard Split: Covariance Heatmap & Portfolio Allocation -->
+          <div class="dashboard-grid">
+            <!-- Covariance & Correlation Matrix Panel -->
+            <section class="panel matrix-panel">
+              <div class="panel-header-inline">
+                <div>
+                  <h3 class="panel-title">Selected Portfolio Covariance &amp; Correlation Matrix</h3>
+                  <p class="panel-subtitle">Symmetric $K \times K$ Matrix (<span class="math-sym">&Sigma;</span> &amp; <span class="math-sym">R</span>) calculated across the <strong>Selected Portfolio (3–5 stocks)</strong>.</p>
+                </div>
+                <div class="matrix-toggle-group">
+                  <button type="button" id="show-corr-btn" class="toggle-btn active">Correlation ($r$)</button>
+                  <button type="button" id="show-cov-btn" class="toggle-btn">Covariance ($\sigma_{ij}$)</button>
+                </div>
+              </div>
+
+              <div class="matrix-table-wrapper">
+                <table class="matrix-table" id="matrix-table">
+                  <thead>
+                    <tr id="matrix-head-row">
+                      <th>Asset</th>
+                      <!-- Dynamic Headers -->
+                    </tr>
+                  </thead>
+                  <tbody id="matrix-body">
+                    <!-- Dynamic Matrix Rows -->
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="matrix-legend">
+                <span class="legend-label">Correlation Spectrum:</span>
+                <div class="legend-bar">
+                  <span class="neg-legend">-1.0 (Inverse)</span>
+                  <span class="zero-legend">0.0 (Uncorrelated)</span>
+                  <span class="pos-legend">+1.0 (Co-movement)</span>
+                </div>
+              </div>
+
+              <!-- Deterministic Correlation Insights Breakdown -->
+              <div class="matrix-insights-card" id="matrix-insights-card">
+                <div class="insights-grid">
+                  <div class="insight-item">
+                    <span class="insight-label">Average Correlation ($\bar{r}$):</span>
+                    <span class="insight-val" id="avg-corr-val">--</span>
+                  </div>
+                  <div class="insight-item">
+                    <span class="insight-label">Highest Correlation Pair:</span>
+                    <span class="insight-val" id="max-corr-pair">--</span>
+                  </div>
+                  <div class="insight-item">
+                    <span class="insight-label">Lowest / Hedged Pair:</span>
+                    <span class="insight-val" id="min-corr-pair">--</span>
+                  </div>
+                  <div class="insight-item">
+                    <span class="insight-label">Diversification Regime:</span>
+                    <span class="insight-val" id="diversification-regime">--</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Optimal Allocation & Weights Panel -->
+            <section class="panel allocation-panel">
+              <div class="panel-header-inline">
+                <div>
+                  <h3 class="panel-title">Return-Aware Portfolio Allocations</h3>
+                  <p class="panel-subtitle">Capital allocated proportional to return strength and Sharpe ratio with risk damping (40% max position cap).</p>
+                </div>
+              </div>
+
+              <div class="chart-container-donut">
+                <canvas id="allocationChart"></canvas>
+              </div>
+
+              <div class="weights-table-wrapper">
+                <table class="weights-table">
+                  <thead>
+                    <tr>
+                      <th>Ticker</th>
+                      <th>Ann. Return</th>
+                      <th>Ann. Vol ($\sigma_i$)</th>
+                      <th>Sharpe Ratio</th>
+                      <th>Portfolio Weight</th>
+                      <th>Return Contribution</th>
+                      <th>vs Equal Wt</th>
+                    </tr>
+                  </thead>
+                  <tbody id="weights-table-body">
+                    <!-- Rows injected by JS -->
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <!-- Secondary Charts Section: Volatility Comparison & Historical Cumulative Returns -->
+          <div class="dashboard-grid">
+            <!-- Individual vs Portfolio Volatility Bar Chart -->
+            <section class="panel chart-panel">
+              <div class="panel-header-inline">
+                <div>
+                  <h3 class="panel-title">Asset Risk Spectrum vs Blended Portfolio</h3>
+                  <p class="panel-subtitle">Demonstrates how covariance diversification dampens risk across the selected portfolio.</p>
+                </div>
+              </div>
+              <div class="chart-container-bar">
+                <canvas id="volatilitySpectrumChart"></canvas>
+              </div>
+            </section>
+
+            <!-- Backtest / Historical Growth Chart -->
+            <section class="panel chart-panel">
+              <div class="panel-header-inline">
+                <div>
+                  <h3 class="panel-title">Normalized Price Backtest ($100 Base)</h3>
+                  <p class="panel-subtitle">Comparative historical growth of selected stocks vs Return-Oriented Optimized Portfolio.</p>
+                </div>
+              </div>
+              <div class="chart-container-line">
+                <canvas id="performanceChart"></canvas>
+              </div>
+            </section>
+          </div>
+
+          <!-- Compact "Rolling Risk Diagnostics" Dashboard (Day 2 Handout Modules) -->
+          <section class="panel rolling-diagnostics-panel" id="rolling-diagnostics-section">
+            <div class="panel-header-inline">
+              <div>
+                <div class="section-tag-group">
+                  <span class="diagnostic-badge">Day 2 Handout Modules</span>
+                  <h3 class="panel-title">Rolling Risk Diagnostics Dashboard</h3>
+                </div>
+                <p class="panel-subtitle">Dynamic time-varying risk diagnostics tracking non-stationarity across diversification correlation, risk-adjusted performance, and market systematic sensitivity.</p>
+              </div>
+              <div class="rolling-stats-summary" id="rolling-stats-summary">
+                <!-- Dynamically updated status pills -->
+              </div>
+            </div>
+
+            <!-- 3 Compact Diagnostic Cards Grid -->
+            <div class="rolling-grid">
+              <!-- Diagnostic Card 1: Rolling Correlation (30D & 90D) -->
+              <div class="rolling-card" id="card-rolling-corr">
+                <div class="rolling-card-header">
+                  <div class="rolling-card-title-group">
+                    <span class="rolling-indicator-badge">A. Diversification Elasticity</span>
+                    <h4 class="rolling-card-title">Rolling Correlation</h4>
+                  </div>
+                  <span class="rolling-metric-pill" id="pill-rolling-corr">30D: -- | 90D: --</span>
+                </div>
+                <p class="rolling-card-desc">
+                  Calculates evolving pairwise co-movement relationships over <strong>30-trading-day</strong> and <strong>90-trading-day</strong> rolling windows to evaluate whether diversification benefits persist through changing market regimes.
+                </p>
+                <div class="chart-container-rolling" id="container-rolling-corr">
+                  <canvas id="rollingCorrChart"></canvas>
+                </div>
+                <div class="rolling-insufficient-notice hidden" id="notice-rolling-corr">
+                  <!-- Shown when lookback days < 30 -->
+                </div>
+                <div class="rolling-footer-note" id="note-rolling-corr">
+                  <span class="dot-legend dot-30d"></span> <strong>30D Window</strong> &nbsp;|&nbsp; <span class="dot-legend dot-90d"></span> <strong>90D Window</strong> &nbsp;|&nbsp; Range: [-1.0 (Inverse), +1.0 (Co-movement)]
+                </div>
+              </div>
+
+              <!-- Diagnostic Card 2: Rolling Sharpe Ratio -->
+              <div class="rolling-card" id="card-rolling-sharpe">
+                <div class="rolling-card-header">
+                  <div class="rolling-card-title-group">
+                    <span class="rolling-indicator-badge">B. Risk-Adjusted Compensation</span>
+                    <h4 class="rolling-card-title">Rolling Sharpe Ratio</h4>
+                  </div>
+                  <span class="rolling-metric-pill" id="pill-rolling-sharpe">Current: --</span>
+                </div>
+                <p class="rolling-card-desc">
+                  Rolling 30-day Sharpe ratio calculated from rolling mean return and rolling sample standard deviation annualized with $\sqrt{252}$ ($R_f = 0.0\%$).
+                </p>
+                <div class="chart-container-rolling" id="container-rolling-sharpe">
+                  <canvas id="rollingSharpeChart"></canvas>
+                </div>
+                <div class="rolling-insufficient-notice hidden" id="notice-rolling-sharpe">
+                  <!-- Shown when lookback days < 30 -->
+                </div>
+                <div class="rolling-footer-note warning-text" id="note-rolling-sharpe">
+                  ⚠️ <strong>Risk-Return Compensation:</strong> Values near or below zero indicate that the portfolio was not being adequately compensated for the risk carried during that period.
+                </div>
+              </div>
+
+              <!-- Diagnostic Card 3: Rolling Beta vs SPY -->
+              <div class="rolling-card" id="card-rolling-beta">
+                <div class="rolling-card-header">
+                  <div class="rolling-card-title-group">
+                    <span class="rolling-indicator-badge">C. Systematic Market Sensitivity</span>
+                    <h4 class="rolling-card-title">Rolling Beta vs SPY</h4>
+                  </div>
+                  <span class="rolling-metric-pill" id="pill-rolling-beta">Current &beta;: --</span>
+                </div>
+                <p class="rolling-card-desc">
+                  Rolling systematic market sensitivity $\beta = \frac{\text{Cov}(R_p, R_{\text{SPY}})}{\text{Var}(R_{\text{SPY}})}$ calculated against the benchmark S&amp;P 500 reference index (SPY).
+                </p>
+                <div class="chart-container-rolling" id="container-rolling-beta">
+                  <canvas id="rollingBetaChart"></canvas>
+                </div>
+                <div class="rolling-insufficient-notice hidden" id="notice-rolling-beta">
+                  <!-- Shown when lookback days < 30 -->
+                </div>
+                <div class="rolling-footer-note" id="note-rolling-beta">
+                  <span class="beta-guide">&bull; <strong>&beta; &asymp; 1.0:</strong> Moves broadly with market &bull; <strong>&beta; &gt; 1.0:</strong> Greater market sensitivity &bull; <strong>&beta; &lt; 1.0:</strong> Lower market sensitivity</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section: Day 2 Quantitative Portfolio Theory & Methodology Alignment -->
+          <section class="panel methodology-guide-panel" id="methodology-guide-section">
+            <div class="panel-header-inline">
+              <div>
+                <div class="section-tag-group">
+                  <span class="methodology-badge">Day 2 Theoretical Framework</span>
+                  <h3 class="panel-title">Quantitative Portfolio Optimization &amp; Risk Methodology</h3>
+                </div>
+                <p class="panel-subtitle">Handout concept alignment: asset returns, covariance modeling, optimization objectives, and rolling risk diagnostics.</p>
+              </div>
+            </div>
+
+            <div class="methodology-banner-highlight">
+              <div class="methodology-highlight-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              </div>
+              <div class="methodology-highlight-text">
+                <strong>Core Investment Philosophy:</strong> Return-oriented optimization seeks attractive historical return and risk-adjusted performance while controlling concentration and diversification risk. Unlike minimum-variance optimization, the objective is not simply to minimize volatility. Inverse-volatility weighting is utilized as a practical heuristic and reference rather than the primary strategy.
+              </div>
+            </div>
+
+            <div class="methodology-concepts-grid">
+              <div class="concept-card">
+                <div class="concept-num">01</div>
+                <h4>Returns Rather than Price Levels</h4>
+                <p>Raw stock price levels are non-stationary and arbitrary across different share structures. Statistical portfolio modeling requires computing daily logarithmic or percentage returns $R_t = \frac{P_t - P_{t-1}}{P_{t-1}}$ and annualized geometric returns (CAGR) to ensure stationarity across all statistical estimators.</p>
+              </div>
+
+              <div class="concept-card">
+                <div class="concept-num">02</div>
+                <h4>Covariance &amp; Correlation Matrices</h4>
+                <p>The sample covariance matrix $\mathbf{\Sigma} = (\sigma_{ij})$ quantifies the co-variability of returns. Pairwise correlation $r_{ij} = \frac{\sigma_{ij}}{\sigma_i \sigma_j} \in [-1, 1]$ reveals diversification elasticity, where assets with low or inverse correlation reduce overall portfolio variance $\sigma_p^2 = \mathbf{w}^T \mathbf{\Sigma} \mathbf{w}$.</p>
+              </div>
+
+              <div class="concept-card">
+                <div class="concept-num">03</div>
+                <h4>Minimum Variance vs. Maximum Sharpe</h4>
+                <p><strong>Minimum Variance</strong> minimizes $\mathbf{w}^T \mathbf{\Sigma} \mathbf{w}$, often concentrating capital into ultra-low-growth defensive assets. <strong>Maximum Sharpe</strong> maximizes $\frac{R_p - R_f}{\sigma_p}$. QuantStudio's Return-Oriented engine blends return (55%), Sharpe efficiency (25%), and diversification (20%) with an enforced 40% position constraint.</p>
+              </div>
+
+              <div class="concept-card">
+                <div class="concept-num">04</div>
+                <h4>Inverse-Volatility Heuristic Reference</h4>
+                <p>Inverse-volatility allocates capital inversely proportional to risk ($w_i \propto \frac{1}{\sigma_i}$). While effective as a baseline heuristic, it ignores expected returns. QuantStudio uses return-aware weighting where return strength scales allocation and volatility provides sub-linear risk stabilization.</p>
+              </div>
+
+              <div class="concept-card">
+                <div class="concept-num">05</div>
+                <h4>Rolling Risk Diagnostics</h4>
+                <p>Correlation, volatility, and market sensitivity ($\beta$) are dynamic and non-stationary. Rolling 30D/90D correlation, rolling Sharpe, and rolling beta vs SPY uncover regime shifts, stress periods, and transient compensation breakdowns that single-point summary statistics obscure.</p>
+              </div>
+
+              <div class="concept-card">
+                <div class="concept-num">06</div>
+                <h4>Implementation &amp; Approximation Note</h4>
+                <p>This browser application executes a high-performance return-oriented combinatorial optimization approximation in native JavaScript. It computes exact empirical sample moments, covariance matrices, and return-aware weights directly in real time.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- GenAI Executive Briefing Panel -->
+          <section class="panel ai-brief-panel">
+            <div class="ai-brief-header">
+              <div class="ai-badge">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                GenAI Quantitative Portfolio &amp; Screening Assessment
+              </div>
+              <button id="re-generate-ai-btn" class="btn btn-outline btn-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                Regenerate Analysis
+              </button>
+            </div>
+
+            <div id="ai-brief-content" class="ai-brief-body">
+              <p class="ai-placeholder">Click "Run Technical Screening &amp; Optimize Portfolio" to generate AI-driven quantitative research notes on screening pass/fail breakdown, covariance clusters, and portfolio allocation.</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <p>QuantStudio Return-Oriented Portfolio Optimization Tool &bull; Powered by Twelve Data &amp; OpenRouter / Gemini</p>
+    </footer>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,8 @@
+{
+  "name": "GenAI Finance App",
+  "description": "Stock Analyst quantitative screening pipeline with RSI/MACD technical filters, return-oriented portfolio optimization (3–5 stocks), return-aware risk-adjusted allocation, rolling risk diagnostics (rolling correlation, rolling Sharpe, rolling beta vs SPY), and risk covariance analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
